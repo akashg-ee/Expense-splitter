@@ -12,7 +12,11 @@
   li { background: white; padding: 12px; margin: 8px 0; border-radius: 10px; }
   li button { float: right; padding: 4px 10px; margin: 0; }
 </style>
-
+<div id="loginBox">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button id="login">Log in</button>
+</div>
 <h1>Hostel Expense Splitter</h1>
 <input id="newName" placeholder="Friend's name">
 <button id="addFriend">Add friend</button>
@@ -117,5 +121,14 @@
     newName.value = "";
   };
 
+login.onclick = async () => {
+  const { error } = await db.auth.signInWithPassword({ email: email.value, password: password.value });
+  if (error) return alert(error.message);
+  loginBox.hidden = true;
   load();
+};
+
+db.auth.getSession().then(({ data }) => {
+  if (data.session) { loginBox.hidden = true; load(); }
+});
 </script>
