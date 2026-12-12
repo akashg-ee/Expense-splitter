@@ -109,3 +109,13 @@
     addExpense({ paid_by: payer.value, amount: money, note: note.value || "expense", among: friends });
     amount.value = note.value = "";
   };
+
+  addFriend.onclick = () => {
+    const name = newName.value.trim();
+    if (!name) return;
+    save(db.from("friends").insert({ name }));
+    newName.value = "";
+  };
+
+  load();
+</script>
