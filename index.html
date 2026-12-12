@@ -18,6 +18,7 @@
   <button id="login">Log in</button>
 </div>
 <h1>Hostel Expense Splitter</h1>
+<button id="logout">Log out</button>
 <input id="newName" placeholder="Friend's name">
 <button id="addFriend">Add friend</button>
 <h2>New expense</h2>
@@ -131,4 +132,8 @@ login.onclick = async () => {
 db.auth.getSession().then(({ data }) => {
   if (data.session) { loginBox.hidden = true; load(); }
 });
+logout.onclick = async () => {
+  await db.auth.signOut();
+  location.reload();
+};
 </script>
