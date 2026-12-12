@@ -77,7 +77,15 @@
     let i = 0, j = 0;
     while (i < debtors.length && j < creditors.length) {
       const pay = Math.min(-debtors[i].amount, creditors[j].amount);
-      addLine(pays, `${debtors[i].name} pays ${creditors[j].name} ₹${pay.toFixed(2)}`);
+     const from = debtors[i].name, to = creditors[j].name;
+const li = addLine(pays, `${from} pays ${to} ₹${pay.toFixed(2)} `);
+const done = document.createElement("button");
+done.textContent = "Paid";
+done.onclick = () => {
+  expenses.push({ paidBy: from, amount: pay, note: "settlement", among: [to] });
+  show();
+};
+li.append(done);
       debtors[i].amount += pay;
       creditors[j].amount -= pay;
       if (debtors[i].amount > -0.01) i++;
