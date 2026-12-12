@@ -5,45 +5,74 @@
 
 <h1>Hostel Expense Splitter</h1>
 <select id="payer"></select>
+<input id="note" placeholder="What for?">
 <input id="amount" type="number" placeholder="Amount">
 <button id="add">Add expense</button>
+
+<h2>History</h2>
+<ul id="history"></ul>
+<h2>Balances</h2>
 <ul id="list"></ul>
 <h2>Who pays whom</h2>
 <ul id="pays"></ul>
+
 <script>
   const friends = ["Akash", "Rahul", "Aman"];
-  const balance = {};
-  for (const name of friends) {
-    balance[name] = 0;
-    payer.add(new Option(name));
+  const expenses = JSON.parse(localStorage.getItem("expenses") || "[]");
+  for (const name of friends) payer.add(new Option(name));
+
+  function addLine(box, text) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    box.append(li);
+    return li;
   }
 
   function show() {
-    list.innerHTML = "";
-    for (const name of friends) {
-      list.innerHTML += `<li>${name}: ${balance[name].toFixed(2)}</li>`;
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+    history_();
+    const balance = {};
+    for (const name of friends) balance[name] = 0;
+    for (const e of expenses) {
+      balance[e.paidBy] += e.amount;
+      for (const name of friends) balance[name] -= e.amount / friends.length;
     }
+
+    list.innerHTML = "";
+    for (const name of friends) addLine(list, `${name}: ${balance[name].toFixed(2)}`);
+
     pays.innerHTML = "";
-const people = friends.map(name => ({ name, amount: balance[name] }));
-const creditors = people.filter(p => p.amount > 0.01).sort((a, b) => b.amount - a.amount);
-const debtors = people.filter(p => p.amount < -0.01).sort((a, b) => a.amount - b.amount);
-let i = 0, j = 0;
-while (i < debtors.length && j < creditors.length) {
-  const pay = Math.min(-debtors[i].amount, creditors[j].amount);
-  pays.innerHTML += `<li>${debtors[i].name} pays ${creditors[j].name} ₹${pay.toFixed(2)}</li>`;
-  debtors[i].amount += pay;
-  creditors[j].amount -= pay;
-  if (debtors[i].amount > -0.01) i++;
-  if (creditors[j].amount < 0.01) j++;
-}
+    const people = friends.map(name => ({ name, amount: balance[name] }));
+    const creditors = people.filter(p => p.amount > 0.01).sort((a, b) => b.amount - a.amount);
+    const debtors = people.filter(p => p.amount < -0.01).sort((a, b) => a.amount - b.amount);
+    let i = 0, j = 0;
+    while (i < debtors.length && j < creditors.length) {
+      const pay = Math.min(-debtors[i].amount, creditors[j].amount);
+      addLine(pays, `${debtors[i].name} WILL PAY ${creditors[j].name} ₹${pay.toFixed(2)}`);
+      debtors[i].amount += pay;
+      creditors[j].amount -= pay;
+      if (debtors[i].amount > -0.01) i++;
+      if (creditors[j].amount < 0.01) j++;
+    }
+  }
+
+  function history_() {
+    document.getElementById("history").innerHTML = "";
+    expenses.forEach((e, index) => {
+      const li = addLine(document.getElementById("history"), `${e.paidBy} paid ₹${e.amount} for ${e.note} `);
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = () => { expenses.splice(index, 1); show(); };
+      li.append(del);
+    });
   }
 
   add.onclick = () => {
     const money = Number(amount.value);
     if (money <= 0) return;
-    balance[payer.value] += money;
-    for (const name of friends) balance[name] -= money / friends.length;
+    expenses.push({ paidBy: payer.value, amount: money, note: note.value || "expense" });
     amount.value = "";
+    note.value = "";
     show();
   };
 
