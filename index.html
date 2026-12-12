@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Splitter</title>
+
+<h1>Hostel Expense Splitter</h1>
+<select id="payer"></select>
+<input id="amount" type="number" placeholder="Amount">
+<button id="add">Add expense</button>
+<ul id="list"></ul>
+<h2>Who pays whom</h2>
+<ul id="pays"></ul>
+<script>
+  const friends = ["Akash", "Rahul", "Aman"];
+  const balance = {};
+  for (const name of friends) {
+    balance[name] = 0;
+    payer.add(new Option(name));
+  }
+
+  function show() {
+    list.innerHTML = "";
+    for (const name of friends) {
+      list.innerHTML += `<li>${name}: ${balance[name].toFixed(2)}</li>`;
+    }
+    pays.innerHTML = "";
+const people = friends.map(name => ({ name, amount: balance[name] }));
+const creditors = people.filter(p => p.amount > 0.01).sort((a, b) => b.amount - a.amount);
+const debtors = people.filter(p => p.amount < -0.01).sort((a, b) => a.amount - b.amount);
+let i = 0, j = 0;
+while (i < debtors.length && j < creditors.length) {
+  const pay = Math.min(-debtors[i].amount, creditors[j].amount);
+  pays.innerHTML += `<li>${debtors[i].name} pays ${creditors[j].name} ₹${pay.toFixed(2)}</li>`;
+  debtors[i].amount += pay;
+  creditors[j].amount -= pay;
+  if (debtors[i].amount > -0.01) i++;
+  if (creditors[j].amount < 0.01) j++;
+}
+  }
+
+  add.onclick = () => {
+    const money = Number(amount.value);
+    if (money <= 0) return;
+    balance[payer.value] += money;
+    for (const name of friends) balance[name] -= money / friends.length;
+    amount.value = "";
+    show();
+  };
+
+  show();
+</script>
